@@ -60,7 +60,15 @@ SIGBLOCK_LEDGER_SEGREDO="$certs/segredo.txt" "$programa" emitir-ledger "$demo/pe
 printf 'Código de saída: %s\n' "$?"
 ```
 
-Espera-se o código `0`, o DID `did:projectledger:…` e a data do registo. Para demonstrar a persistência, pára o ledger com Ctrl+C e volta a arrancá-lo com a mesma pasta `registos`. Atualiza a porta no segundo terminal e repete `verificar-ledger` com os mesmos ficheiros. O DID e a data devem coincidir.
+Espera-se o código `0`, o DID `did:projectledger:…` e a data do registo. No primeiro terminal, para o ledger com Ctrl+C e consulta o único registo criado na pasta nova.
+
+```bash
+python3 -m json.tool "$registos"/*.json
+```
+
+No segundo terminal, consulta o carimbo com `openssl ts -reply -in "$demo/resposta.tsr" -text`. Confirma que `document.genTime` corresponde à hora UTC do carimbo da TSA e que `registeredAt` aparece fora de `document`. A diferença entre o registo e o carimbo deve estar entre 0 e 5 segundos, inclusive. Os dois valores podem ser iguais.
+
+Para demonstrar a persistência, volta a arrancar o ledger com a mesma pasta `registos`. Atualiza a porta no segundo terminal e repete `verificar-ledger` com os mesmos ficheiros. O DID e a data devem coincidir.
 
 Altera uma cópia do documento e verifica-a com a assinatura original. O código esperado é `1`.
 

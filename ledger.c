@@ -63,19 +63,20 @@ static int guardar(const char *json, size_t tamanho, const char *id)
 
 static int registar(const Publicacao *pedido, X509 *tsa, char *json)
 {
-    Evidencia doc = {0};
-    if (!ler_evidencia(pedido->json, pedido->tamanho, 0, &doc) || !campos_validos(&doc))
+    Registo registo = {0};
+    Evidencia *doc = &registo.documento;
+    if (!ler_publicacao(pedido->json, pedido->tamanho, doc) || !campos_validos(doc))
         return 400;
-    doc.registo = time(NULL);
-    if (!datas_validas(&doc))
+    registo.registado_em = time(NULL);
+    if (!datas_validas(&registo))
         return 400;
     unsigned char aleatorio[TAM_IDENTIFICADOR / 2];
-    if (RAND_bytes(aleatorio, sizeof aleatorio) != 1 || !identificar_tsa(&doc, tsa))
+    if (RAND_bytes(aleatorio, sizeof aleatorio) != 1 || !identificar_tsa(doc, tsa))
         return 500;
-    strcpy(doc.did, PREFIXO_DID);
-    char *id = doc.did + strlen(PREFIXO_DID);
+    strcpy(doc->did, PREFIXO_DID);
+    char *id = doc->did + strlen(PREFIXO_DID);
     hexadecimal(id, aleatorio, sizeof aleatorio);
-    int tamanho = escrever_evidencia(&doc, 1, json);
+    int tamanho = escrever_registo(&registo, json);
     return tamanho && guardar(json, (size_t)tamanho, id) ? 201 : 500;
 }
 
@@ -89,8 +90,8 @@ static int consultar(const char *did, char *json)
     if (!f)
         return errno == ENOENT ? 404 : 500;
     size_t n = fread(json, 1, LIMITE_JSON + 1, f);
-    Evidencia doc;
-    int valido = !ferror(f) && ler_evidencia(json, n, 1, &doc);
+    Registo registo;
+    int valido = !ferror(f) && ler_registo(json, n, &registo);
     fclose(f);
     if (!valido)
         return 500;

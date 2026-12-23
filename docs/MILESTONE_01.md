@@ -20,7 +20,7 @@ One CTest integration suite passed. It exercises the following behavior:
 
 | Scenario | Expected | Observed |
 | --- | --- | --- |
-| Supported request | Callback inserts the DID before signing, with generation time and serial available. | Passed. |
+| Supported request | Callback inserts the DID before signing, with the TSA's `genTime` and serial available. | Passed. |
 | Read signed DID | Recover exactly the fixture DID. | Passed. |
 | Valid response | Accept TSA trust/signature and matching version, policy, imprint, and nonce. | Passed. |
 | Untrusted TSA | Reject against an empty trust store. | Passed. |

@@ -10,6 +10,7 @@ from pathlib import Path
 import secrets
 import ssl
 import subprocess
+import time
 from tempfile import TemporaryDirectory
 
 from run_tsa_probe import criar_ca, emitir_certificado, executar, preparar_certificados
@@ -66,14 +67,21 @@ def testar(args, certificados, pasta):
     tls = ssl.create_default_context(cafile=os.environ["SIGBLOCK_LEDGER_CA"])
 
     with servidor(args.ledger, certificados, dados) as porta:
+        inicio = int(time.time())
         executar(pasta, *emitir, "resposta.tsr")
+        fim = int(time.time())
         registos = list(dados.glob("*.json"))
         exigir(len(registos) == 1, "um registo publicado antes da emissão")
         ficheiro = registos[0]
-        doc = json.loads(ficheiro.read_bytes())
+        registo = json.loads(ficheiro.read_bytes())
+        exigir(set(registo) == {"registeredAt", "document"}, "data e documento separados no registo")
+        doc = registo["document"]
+        exigir(set(doc) == {"id", "tsa", "tsaFingerprint", "serial", "policy", "algorithm", "digest", "genTime"}, "documento DID com oito campos e sem data de registo")
+        data = registo["registeredAt"]
+        exigir(inicio <= data <= fim and 0 <= data - doc["genTime"] <= 5, "data atribuída pelo ledger durante a publicação")
         did = "did:projectledger:" + ficheiro.stem
         codigo, lido = api(porta, tls, "GET", "/evidence?did=" + did)
-        exigir(codigo == 200 and doc == lido and doc["id"] == did, "DID recupera o documento persistido")
+        exigir(codigo == 200 and registo == lido and doc["id"] == did, "DID recupera o documento persistido")
         tsa_der = ssl.PEM_cert_to_DER_cert((certificados / "tsa.crt").read_text())
         exigir(doc["tsaFingerprint"] == hashlib.sha256(tsa_der).hexdigest(), "identidade da TSA ligada ao certificado")
         exigir(did in executar(pasta, *verificar), "DID assinado confirmado na verificação completa")
@@ -86,7 +94,7 @@ def testar(args, certificados, pasta):
         ver_ts = executar(pasta, args.openssl, "ts", "-verify", "-queryfile", "pedido.tsq", "-in", alterada, "-CAfile", certificados / "ca.crt", codigo=1)
         exigir("signature failure" in ver_ts.lower(), "OpenSSL deteta a falha na assinatura alterada")
         texto = executar(pasta, *verificar_alterada, codigo=3)
-        exigir(f"{did} em {doc['registeredAt']}" in texto and "A assinatura da TSA falhou" in texto, "ledger confirma apenas a data de registo")
+        exigir(f"{did} em {data}" in texto and "A assinatura da TSA falhou" in texto, "ledger confirma apenas a data de registo")
         executar(pasta, *verificar_alterada[:-1], certificados / "ca-autor.crt", codigo=1)
         executar(pasta, args.sigblock, "pedir", "autor.p7s", "outro-nonce.tsq")
         executar(pasta, *verificar_alterada[:4], "outro-nonce.tsq", *verificar_alterada[5:], codigo=1)
@@ -103,6 +111,10 @@ def testar(args, certificados, pasta):
         exigir(api(porta, tls, "POST", "/evidence", "{}")[0] == 403, "escrita anónima recusada")
         segredo = (certificados / "segredo.txt").read_text().strip()
         exigir(api(porta, tls, "POST", "/evidence", '{"genTime":0}', segredo)[0] == 400, "pedido incompleto recusado")
+        pedido = {campo: doc[campo] for campo in ("serial", "policy", "algorithm", "digest", "genTime")}
+        pedido["genTime"] = int(time.time())
+        forjado = json.dumps({**pedido, "registeredAt": pedido["genTime"]})
+        exigir(api(porta, tls, "POST", "/evidence", forjado, segredo)[0] == 400, "a TSA não pode definir registeredAt")
         exigir(api(porta, tls, "POST", "/evidence", b" " * 4097, segredo)[0] == 413, "corpo acima de 4096 bytes recusado")
         blocos = iter([b" " * 4096, b" "])
         exigir(api(porta, tls, "POST", "/evidence", blocos, segredo)[0] == 413, "o mesmo limite aplica-se a pedidos em blocos")
@@ -121,31 +133,56 @@ def testar(args, certificados, pasta):
     with servidor(args.ledger, certificados, dados) as porta:
         del os.environ["SIGBLOCK_LEDGER_SEGREDO"]
         exigir(did in executar(pasta, *verificar), "mesmo token válido após reinício, sem segredo de escrita")
-        # A versão anterior aceitava a ordem livre e os escapes Unicode do JSON.
-        antigo = json.dumps(dict(reversed(list(doc.items()))), indent=2).replace("Sigblock tsa", r"Sigblock \u0074sa")
-        ficheiro.write_text(antigo)
-        exigir(did in executar(pasta, *verificar), "registo com outra ordem, espaços e escape Unicode")
         caminho = "/evidence?did=" + did.replace(":", "%3A")
-        exigir(api(porta, tls, "GET", caminho) == (200, doc), "consulta de DID com dois pontos codificados")
-        for invalido in [antigo[:-1] + ', "serial": "duplicado"}', antigo + " {}", antigo + "\x00"]:
+        exigir(api(porta, tls, "GET", caminho) == (200, registo), "DID codificado recupera a data original após reinício")
+        inverso = dict(reversed(list(doc.items())))
+        outro = json.dumps({"document": inverso, "registeredAt": data}, indent=2).replace("Sigblock tsa", r"Sigblock \u0074sa")
+        ficheiro.write_text(outro)
+        exigir(did in executar(pasta, *verificar), "outra ordem nos dois objetos, espaços e escape Unicode")
+
+        invalidos = [
+            json.dumps({**doc, "registeredAt": data}),
+            json.dumps({"document": doc}),
+            json.dumps({"document": {**doc, "registeredAt": data}, "registeredAt": data}),
+            json.dumps({"document": doc, "registeredAt": str(data)}),
+            outro[:-1] + ', "registeredAt": 1}',
+            outro.replace('"serial":', '"serial": "duplicado", "serial":'),
+            outro + " {}",
+            outro + "\x00",
+        ]
+        for invalido in invalidos:
             ficheiro.write_bytes(invalido.encode())
-            exigir(api(porta, tls, "GET", caminho)[0] == 500, "registo inválido em disco recusado")
-        for campo, valor in [("digest", "0" * 64), ("serial", "F" * 32), ("policy", "1.2.3"), ("tsaFingerprint", "1" * 64), ("id", "outro"), ("genTime", doc["genTime"] - 1), ("registeredAt", doc["genTime"] - 1), ("registeredAt", doc["genTime"] + 6)]:
-            ficheiro.write_text(json.dumps({**doc, campo: valor}))
+            if api(porta, tls, "GET", caminho)[0] != 500:
+                raise RuntimeError(f"Registo inválido aceite: {invalido}")
+        print("OK: formato antigo, data ausente, interna ou inválida, duplicados e dados adicionais recusados")
+
+        for campo, valor in [("digest", "0" * 64), ("serial", "F" * 32), ("policy", "1.2.3"), ("tsa", "Outra TSA"), ("tsaFingerprint", "1" * 64), ("id", "outro"), ("genTime", doc["genTime"] - 1)]:
+            ficheiro.write_text(json.dumps({**registo, "document": {**doc, campo: valor}}))
             executar(pasta, *verificar, codigo=1)
             executar(pasta, *verificar_alterada, codigo=1)
-        for diferenca in [0, 5]:
+        for diferenca in [-1, 0, 5, 6]:
             data_registo = doc["genTime"] + diferenca
-            ficheiro.write_text(json.dumps({**doc, "registeredAt": data_registo}))
-            executar(pasta, *verificar)
-            texto = executar(pasta, *verificar_alterada, codigo=3)
-            exigir(f"{did} em {data_registo}" in texto, "a confirmação usa a data de registo do ledger")
-        ficheiro.write_text(json.dumps(doc))
+            ficheiro.write_text(json.dumps({**registo, "registeredAt": data_registo}))
+            if diferenca in (0, 5):
+                executar(pasta, *verificar)
+                texto = executar(pasta, *verificar_alterada, codigo=3)
+                exigir(f"{did} em {data_registo}" in texto, "a confirmação usa a data de registo do ledger")
+            else:
+                executar(pasta, *verificar, codigo=1)
+                executar(pasta, *verificar_alterada, codigo=1)
+        ficheiro.write_text(json.dumps(registo))
         print("OK: campos adulterados e datas fora da janela recusados, limites 0 e 5 aceites")
         os.environ["SIGBLOCK_LEDGER_CA"] = str(certificados / "ca-autor.crt")
         executar(pasta, *verificar, codigo=1)
         executar(pasta, *verificar_alterada, codigo=1)
         os.environ["SIGBLOCK_LEDGER_CA"] = str(certificados / "ca-ledger.crt")
+
+        pedido["serial"] = secrets.token_hex(16).upper()
+        pedido["genTime"] = int(time.time())
+        codigo, criado = api(porta, tls, "POST", "/evidence", json.dumps(pedido), segredo)
+        exigir(codigo == 201 and set(criado) == {"registeredAt", "document"}, "POST devolve a data fora do documento DID")
+        caminho = "/evidence?did=" + criado["document"]["id"]
+        exigir(api(porta, tls, "GET", caminho) == (200, criado), "POST e GET devolvem o mesmo documento e a mesma data")
     # A mesma credencial de escrita está associada a um único certificado TSA no ledger.
     preparar_certificados(args.openssl, pasta)
     os.environ["SIGBLOCK_LEDGER_SEGREDO"] = str(certificados / "segredo.txt")

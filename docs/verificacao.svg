@@ -1,0 +1,93 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 942" role="img" aria-label="Verificação segundo o §4.4 do enunciado, na ordem de execução 1, 2, 4, 3, 5, 6 e 7. Apenas TS_R_SIGNATURE_FAILURE num carimbo do perfil local e com todas as restantes validações satisfeitas permite o código 3. O código 0 indica validação completa e o código 1 indica rejeição." font-family="Arial, Helvetica, sans-serif" width="960" height="942">
+  <defs>
+    <marker id="va" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#111111" />
+    </marker>
+    <marker id="vr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff4a1c" />
+    </marker>
+  </defs>
+  <rect x="170" y="16" width="540" height="52" rx="8" fill="#f4f1ef" />
+  <text x="440" y="37" font-size="15.5" font-weight="600" text-anchor="middle" fill="#111111">Entradas</text>
+  <text x="440" y="56" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">documento · autor.p7s · pedido.tsq · resposta.tsr · ca-autor.crt · ca.crt</text>
+  <line x1="440" y1="68" x2="440" y2="98" stroke="#111111" stroke-width="1.5" marker-end="url(#va)" />
+  <rect x="170" y="100" width="540" height="62" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+  <text x="440" y="124" font-size="15.5" font-weight="600" text-anchor="middle" fill="#111111">Verificar a assinatura do documento</text>
+  <text x="440" y="143" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">CMS_verify com ca-autor.crt · um signatário · destacada</text>
+  <text x="152" y="136.0" font-size="14" font-weight="600" text-anchor="end" fill="#555049">Passo 1</text>
+  <line x1="440" y1="162" x2="440" y2="190" stroke="#111111" stroke-width="1.5" marker-end="url(#va)" />
+  <rect x="170" y="192" width="540" height="62" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+  <text x="440" y="216" font-size="15.5" font-weight="600" text-anchor="middle" fill="#111111">Recalcular o resumo da assinatura</text>
+  <text x="440" y="235" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">Comparar SHA-256(SignerInfo.signature) com o resumo do pedido</text>
+  <text x="152" y="228.0" font-size="14" font-weight="600" text-anchor="end" fill="#555049">Passo 2</text>
+  <line x1="440" y1="254" x2="440" y2="272" stroke="#111111" stroke-width="1.5" marker-end="url(#va)" />
+  <polygon points="440,274 620,330 440,386 260,330" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
+  <text x="440" y="327" font-size="15.5" font-weight="600" text-anchor="middle" fill="#111111">Assinatura da TSA?</text>
+  <text x="440" y="345" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">TS_RESP_verify_signature</text>
+  <text x="152" y="335" font-size="14" font-weight="600" text-anchor="end" fill="#555049">Passo 4</text>
+  <line x1="300" y1="342.44444444444446" x2="300" y2="438" stroke="#111111" stroke-width="1.5" marker-end="url(#va)" />
+  <line x1="580" y1="342.44444444444446" x2="580" y2="438" stroke="#ff4a1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#vr)" />
+  <text x="290" y="412" font-size="14" font-weight="600" text-anchor="end" fill="#111111">válida</text>
+  <text x="590" y="394" font-size="14" font-weight="600" text-anchor="start" fill="#B12C09">TS_R_SIGNATURE_FAILURE</text>
+  <text x="590" y="413" font-size="13.5" font-weight="400" text-anchor="start" fill="#B12C09">sem campo tsa em TSTInfo</text>
+  <rect x="170" y="440" width="540" height="62" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+  <text x="440" y="464" font-size="15.5" font-weight="600" text-anchor="middle" fill="#111111">Comparar a resposta com o pedido</text>
+  <text x="440" y="483" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">TS_RESP_verify_response · imprint, nonce e política</text>
+  <text x="152" y="476.0" font-size="14" font-weight="600" text-anchor="end" fill="#555049">Passo 3</text>
+  <line x1="300" y1="502" x2="300" y2="530" stroke="#111111" stroke-width="1.5" marker-end="url(#va)" />
+  <line x1="580" y1="502" x2="580" y2="530" stroke="#ff4a1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#vr)" />
+  <rect x="170" y="532" width="540" height="62" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+  <text x="440" y="556" font-size="15.5" font-weight="600" text-anchor="middle" fill="#111111">Extrair o DID da extensão</text>
+  <text x="440" y="575" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">Uma extensão não crítica · did:projectledger:&lt;32 hex&gt;</text>
+  <text x="152" y="568.0" font-size="14" font-weight="600" text-anchor="end" fill="#555049">Passo 5</text>
+  <line x1="300" y1="594" x2="300" y2="622" stroke="#111111" stroke-width="1.5" marker-end="url(#va)" />
+  <line x1="580" y1="594" x2="580" y2="622" stroke="#ff4a1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#vr)" />
+  <rect x="170" y="624" width="540" height="62" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+  <text x="440" y="648" font-size="15.5" font-weight="600" text-anchor="middle" fill="#111111">Obter o documento DID e a data por HTTPS</text>
+  <text x="440" y="667" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">GET /evidence?did=… · CA do ledger · nome localhost · 5 s</text>
+  <text x="152" y="660.0" font-size="14" font-weight="600" text-anchor="end" fill="#555049">Passo 6</text>
+  <line x1="300" y1="686" x2="300" y2="714" stroke="#111111" stroke-width="1.5" marker-end="url(#va)" />
+  <line x1="580" y1="686" x2="580" y2="714" stroke="#ff4a1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#vr)" />
+  <rect x="170" y="716" width="540" height="80" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+  <text x="440" y="740" font-size="15.5" font-weight="600" text-anchor="middle" fill="#111111">Validar o documento e a data de registo</text>
+  <text x="440" y="759" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">id = DID · serial · política · algoritmo · digest · document.genTime</text>
+  <text x="440" y="776" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">CN e SHA-256 do certificado · 0 ≤ registeredAt − genTime ≤ 5 s</text>
+  <text x="152" y="761.0" font-size="14" font-weight="600" text-anchor="end" fill="#555049">Passo 7</text>
+  <line x1="300" y1="796" x2="300" y2="848" stroke="#111111" stroke-width="1.5" marker-end="url(#va)" />
+  <line x1="580" y1="796" x2="580" y2="848" stroke="#ff4a1c" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#vr)" />
+  <line x1="710" y1="131.0" x2="850" y2="131.0" stroke="#111111" stroke-width="1.3" />
+  <text x="782.0" y="108.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">Documento alterado</text>
+  <text x="782.0" y="123.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">ou CA incorreta</text>
+  <line x1="710" y1="223.0" x2="850" y2="223.0" stroke="#111111" stroke-width="1.3" />
+  <text x="782.0" y="199" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">Perfil ou resumo</text>
+  <line x1="620" y1="330" x2="850" y2="330" stroke="#111111" stroke-width="1.3" />
+  <text x="737.0" y="305" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">Outras falhas da TSA</text>
+  <line x1="710" y1="471.0" x2="850" y2="471.0" stroke="#111111" stroke-width="1.3" />
+  <text x="782.0" y="447" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">nonce, imprint</text>
+  <line x1="710" y1="563.0" x2="850" y2="563.0" stroke="#111111" stroke-width="1.3" />
+  <text x="782.0" y="555.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">DID inválido</text>
+  <line x1="710" y1="655.0" x2="850" y2="655.0" stroke="#111111" stroke-width="1.3" />
+  <text x="782.0" y="632.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">404, erro TLS</text>
+  <text x="782.0" y="647.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">ou serviço inativo</text>
+  <line x1="710" y1="756.0" x2="850" y2="756.0" stroke="#111111" stroke-width="1.3" />
+  <text x="782.0" y="733.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">Dados divergentes</text>
+  <text x="782.0" y="748.0" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">ou data fora do prazo</text>
+  <line x1="850" y1="131.0" x2="850" y2="848" stroke="#111111" stroke-width="1.3" marker-end="url(#va)" />
+  <rect x="182.0" y="850" width="236" height="76" rx="38.0" fill="#111111" />
+  <text x="300" y="876" font-size="17" font-weight="700" text-anchor="middle" fill="#ffffff">Código 0</text>
+  <text x="300" y="895" font-size="13.5" font-weight="400" text-anchor="middle" fill="#ffffff">documento, carimbo e</text>
+  <text x="300" y="911" font-size="13.5" font-weight="400" text-anchor="middle" fill="#ffffff">evidência válidos</text>
+  <rect x="462.0" y="850" width="236" height="76" rx="38.0" fill="#ff4a1c" />
+  <text x="580" y="876" font-size="17" font-weight="700" text-anchor="middle" fill="#111111">Código 3</text>
+  <text x="580" y="895" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">Data do ledger · registeredAt</text>
+  <text x="580" y="911" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">Assinatura da TSA inválida</text>
+  <rect x="765.0" y="850" width="170" height="76" rx="38.0" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
+  <text x="850" y="876" font-size="17" font-weight="700" text-anchor="middle" fill="#111111">Código 1</text>
+  <text x="850" y="895" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">falha na verificação</text>
+  <text x="782.0" y="215" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">incorreto</text>
+  <text x="782.0" y="463" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">ou política</text>
+  <text x="737.0" y="322" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111111">(cadeia, EKU, ESS…)</text>
+  <text x="152" y="37" font-size="14" font-weight="600" text-anchor="end" fill="#555049">Enunciado</text>
+  <text x="152" y="56" font-size="14" font-weight="600" text-anchor="end" fill="#555049">§4.4</text>
+</svg>

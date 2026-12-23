@@ -1,4 +1,4 @@
-/* O documento do ledger é um objeto plano com cinco ou nove campos conhecidos. */
+/* A TSA envia cinco campos. O ledger devolve o documento DID e a data de registo. */
 #include "evidencia.h"
 #include <errno.h>
 #include <inttypes.h>
@@ -135,15 +135,18 @@ static int ler_numero(const char **p, int64_t *numero)
     return 1;
 }
 
-int ler_evidencia(const char *json, size_t tamanho, int completa, Evidencia *doc)
+static int copiar_json(const char *json, size_t tamanho, char copia[LIMITE_JSON + 1])
 {
     if (tamanho > LIMITE_JSON || memchr(json, 0, tamanho) || !utf8_valido((const unsigned char *)json, tamanho))
         return 0;
-    char copia[LIMITE_JSON + 1];
     memcpy(copia, json, tamanho);
     copia[tamanho] = 0;
-    const char *p = copia;
-    if (!consumir(&p, '{'))
+    return 1;
+}
+
+static int ler_documento(const char **p, Evidencia *doc, int completo)
+{
+    if (!consumir(p, '{'))
         return 0;
 
     const struct {
@@ -156,17 +159,16 @@ int ler_evidencia(const char *json, size_t tamanho, int completa, Evidencia *doc
         {"policy", doc->politica, sizeof doc->politica, NULL},
         {"algorithm", doc->algoritmo, sizeof doc->algoritmo, NULL},
         {"digest", doc->digest, sizeof doc->digest, NULL},
-        {"genTime", NULL, 0, &doc->geracao},
+        {"genTime", NULL, 0, &doc->data_tsa},
         {"id", doc->did, sizeof doc->did, NULL},
         {"tsa", doc->tsa, sizeof doc->tsa, NULL},
-        {"tsaFingerprint", doc->fingerprint, sizeof doc->fingerprint, NULL},
-        {"registeredAt", NULL, 0, &doc->registo}
+        {"tsaFingerprint", doc->fingerprint, sizeof doc->fingerprint, NULL}
     };
     int lido[sizeof campos / sizeof campos[0]] = {0};
-    size_t total = completa ? sizeof lido / sizeof lido[0] : 5;
+    size_t total = completo ? sizeof lido / sizeof lido[0] : 5;
     for (size_t i = 0; i < total; i++) {
         char nome[32];
-        if ((i && !consumir(&p, ',')) || !ler_texto(&p, nome, sizeof nome) || !consumir(&p, ':'))
+        if ((i && !consumir(p, ',')) || !ler_texto(p, nome, sizeof nome) || !consumir(p, ':'))
             return 0;
         size_t k = 0;
         while (k < total && strcmp(nome, campos[k].nome))
@@ -175,10 +177,47 @@ int ler_evidencia(const char *json, size_t tamanho, int completa, Evidencia *doc
             return 0;
         lido[k] = 1;
         if (campos[k].numero) {
-            if (!ler_numero(&p, campos[k].numero))
+            if (!ler_numero(p, campos[k].numero))
                 return 0;
-        } else if (!ler_texto(&p, campos[k].texto, campos[k].capacidade))
+        } else if (!ler_texto(p, campos[k].texto, campos[k].capacidade))
             return 0;
+    }
+    return consumir(p, '}');
+}
+
+int ler_publicacao(const char *json, size_t tamanho, Evidencia *campos)
+{
+    char copia[LIMITE_JSON + 1];
+    const char *p = copia;
+    if (!copiar_json(json, tamanho, copia) || !ler_documento(&p, campos, 0))
+        return 0;
+    espacos(&p);
+    return *p == 0;
+}
+
+int ler_registo(const char *json, size_t tamanho, Registo *registo)
+{
+    char copia[LIMITE_JSON + 1];
+    const char *p = copia;
+    if (!copiar_json(json, tamanho, copia) || !consumir(&p, '{'))
+        return 0;
+
+    int tem_data = 0, tem_documento = 0;
+    for (int i = 0; i < 2; i++) {
+        char nome[32];
+        if ((i && !consumir(&p, ',')) || !ler_texto(&p, nome, sizeof nome) || !consumir(&p, ':'))
+            return 0;
+        if (!strcmp(nome, "registeredAt") && !tem_data) {
+            if (!ler_numero(&p, &registo->registado_em))
+                return 0;
+            tem_data = 1;
+        } else if (!strcmp(nome, "document") && !tem_documento) {
+            if (!ler_documento(&p, &registo->documento, 1))
+                return 0;
+            tem_documento = 1;
+        } else {
+            return 0;
+        }
     }
     if (!consumir(&p, '}'))
         return 0;
@@ -203,17 +242,20 @@ static void escapar_nome(const char *nome, char *saida)
     *saida = 0;
 }
 
-int escrever_evidencia(const Evidencia *doc, int completa, char json[LIMITE_JSON + 1])
+int escrever_publicacao(const Evidencia *doc, char json[LIMITE_JSON + 1])
 {
-    int n = snprintf(json, LIMITE_JSON + 1, "{\"serial\":\"%s\",\"policy\":\"%s\",\"algorithm\":\"%s\",\"digest\":\"%s\",\"genTime\":%" PRId64, doc->serial, doc->politica, doc->algoritmo, doc->digest, doc->geracao);
-    if (n < 0 || n >= LIMITE_JSON)
-        return 0;
-    if (!completa) {
-        strcpy(json + n, "}");
-        return n + 1;
-    }
+    int n = snprintf(json, LIMITE_JSON + 1, "{\"serial\":\"%s\",\"policy\":\"%s\",\"algorithm\":\"%s\",\"digest\":\"%s\",\"genTime\":%" PRId64 "}", doc->serial, doc->politica, doc->algoritmo, doc->digest, doc->data_tsa);
+    return n > 0 && n <= LIMITE_JSON ? n : 0;
+}
+
+int escrever_registo(const Registo *registo, char json[LIMITE_JSON + 1])
+{
+    const Evidencia *doc = &registo->documento;
     char nome[6 * sizeof doc->tsa + 1];
     escapar_nome(doc->tsa, nome);
-    int resto = snprintf(json + n, LIMITE_JSON + 1 - n, ",\"id\":\"%s\",\"tsa\":\"%s\",\"tsaFingerprint\":\"%s\",\"registeredAt\":%" PRId64 "}", doc->did, nome, doc->fingerprint, doc->registo);
-    return resto > 0 && resto <= LIMITE_JSON - n ? n + resto : 0;
+    int n = snprintf(json, LIMITE_JSON + 1, "{\"registeredAt\":%" PRId64 ",\"document\":{"
+                     "\"id\":\"%s\",\"tsa\":\"%s\",\"tsaFingerprint\":\"%s\","
+                     "\"serial\":\"%s\",\"policy\":\"%s\",\"algorithm\":\"%s\",\"digest\":\"%s\",\"genTime\":%" PRId64 "}}",
+                     registo->registado_em, doc->did, nome, doc->fingerprint, doc->serial, doc->politica, doc->algoritmo, doc->digest, doc->data_tsa);
+    return n > 0 && n <= LIMITE_JSON ? n : 0;
 }

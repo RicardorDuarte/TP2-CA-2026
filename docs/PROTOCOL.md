@@ -30,7 +30,7 @@ not separately exercised by milestone 1's integration test.
   explicit project policy, and `certReq=true`.
 - Timestamp serial: random, positive, nonzero 128-bit integer. Collision is
   probabilistically negligible; no durable serial registry exists yet.
-- Generation time: OpenSSL's default clock, with whole-second precision.
+- The TSA sets `TSTInfo.genTime` from the default OpenSSL clock with whole-second precision.
 - TSA signing and ESS certificate identification: SHA-256.
 - Development TSA certificate: signed by a temporary test CA, critical
   `timeStamping` extended key usage and `digitalSignature` key usage.
@@ -59,14 +59,21 @@ The HTTPS server uses libmicrohttpd and listens on IPv4 loopback. The client use
 
 | Operation | Request | Success |
 | --- | --- | --- |
-| `POST /evidence` | JSON object with `serial`, `policy`, `algorithm`, `digest`, `genTime`. The TLS-protected Authorization header carries the TSA's bearer credential. | HTTP 201 and the complete stored document. |
-| `GET /evidence?did=...` | DID with the prefix `did:projectledger:` and exactly 32 lowercase hex characters. | HTTP 200 and the stored document. An unknown identifier gives 404. |
+| `POST /evidence` | JSON object with `serial`, `policy`, `algorithm`, `digest`, `genTime`. The TLS-protected Authorization header carries the TSA's bearer credential. | HTTP 201 and the complete ledger record. |
+| `GET /evidence?did=...` | DID with the prefix `did:projectledger:` and exactly 32 lowercase hex characters. | HTTP 200 and the same ledger record. An unknown identifier gives 404. |
 
-The serial is the uppercase hexadecimal encoding of the project's 128-bit serial. The digest is 64 lowercase hex characters, the algorithm is `sha256`, and the policy is the project OID. The service assigns the DID and adds `tsa` (certificate common name), `tsaFingerprint` (SHA-256 of the configured TSA certificate in lowercase hex) and `registeredAt`. The write credential is mapped to that single configured TSA identity. Request bodies are limited to 4096 bytes.
+The serial is the uppercase hexadecimal encoding of the project's 128-bit serial. The digest is 64 lowercase hex characters, the algorithm is `sha256`, and the policy is the project OID. The service assigns the DID and adds `tsa` (certificate common name) and `tsaFingerprint` (SHA-256 of the configured TSA certificate in lowercase hex) to the five submitted fields. The write credential is mapped to that single configured TSA identity. Request bodies are limited to 4096 bytes.
 
-Both dates are integer UTC epoch seconds. The server and verifier require `0 <= registeredAt - genTime <= 5`. Verification compares the document with the signed token, the certificate that signed it, and the DID in its extension. An authenticated ledger is trusted for its registration time and storage integrity. Someone with direct access to the ledger directory is inside this trust boundary.
+Both operations return a JSON object with exactly two fields. The same object is stored in one file per DID. Section 4.4, item 7 distinguishes the two times as follows.
+
+- `document` holds the eight fields of the DID document. For the signature timestamp, the verifier compares `document.genTime` with `genTime` in the TSA’s signed `TSTInfo`. The author’s CMS `signingTime` is irrelevant to this comparison.
+- `registeredAt` is the generation time of the ledger record. The ledger reads its own clock on registration and returns the original value on every lookup. This metadata sits outside `document`. Sending it in a POST request results in HTTP 400.
+
+Both dates are integer UTC epoch seconds. For this local deployment, the server and verifier require `0 <= registeredAt - document.genTime <= 5`. The five-second limit is a project choice. Verification compares the document with the signed token, the certificate that signed it, and the DID in its extension. An authenticated ledger is trusted for its registration time and storage integrity. Someone with direct access to the ledger directory is inside this trust boundary.
 
 Publication uses a fully written temporary file, a non-overwriting hard link and filesystem sync. Signing or final confirmation can still fail after registration. Reads are public over authenticated HTTPS.
+
+Legacy flat records are rejected on read (HTTP 500). Use a new directory for the demonstration.
 
 The ledger accepts UTF-8 JSON objects in any field order, including escaped strings, and rejects missing, unknown or duplicate fields.
 

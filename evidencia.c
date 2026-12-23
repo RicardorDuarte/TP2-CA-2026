@@ -46,13 +46,13 @@ int campos_token(TS_TST_INFO *info, Evidencia *doc)
         strcpy(doc->serial, serie);
     OPENSSL_free(serie);
     strcpy(doc->algoritmo, "sha256");
-    doc->geracao = timegm(&utc);
-    return cabe && doc->geracao >= 0;
+    doc->data_tsa = timegm(&utc);
+    return cabe && doc->data_tsa >= 0;
 }
 
 int mesmo_token(const Evidencia *a, const Evidencia *b)
 {
-    return a->geracao == b->geracao && !strcmp(a->serial, b->serial) && !strcmp(a->politica, b->politica) && !strcmp(a->algoritmo, b->algoritmo) && !strcmp(a->digest, b->digest);
+    return a->data_tsa == b->data_tsa && !strcmp(a->serial, b->serial) && !strcmp(a->politica, b->politica) && !strcmp(a->algoritmo, b->algoritmo) && !strcmp(a->digest, b->digest);
 }
 
 int identificar_tsa(Evidencia *doc, X509 *tsa)
@@ -78,9 +78,11 @@ int identificar_tsa(Evidencia *doc, X509 *tsa)
     return valido;
 }
 
-int datas_validas(const Evidencia *doc)
+int datas_validas(const Registo *registo)
 {
-    return doc->geracao >= 0 && doc->registo >= doc->geracao && doc->registo - doc->geracao <= PRAZO_SEGUNDOS;
+    int64_t tsa = registo->documento.data_tsa;
+    int64_t ledger = registo->registado_em;
+    return tsa >= 0 && ledger >= tsa && ledger - tsa <= PRAZO_SEGUNDOS;
 }
 
 int ler_segredo(const char *ficheiro, char segredo[TAM_SEGREDO])

@@ -13,19 +13,26 @@
 
 typedef struct {
     char serial[33], politica[128], algoritmo[16], digest[65];
-    int64_t geracao;
+    int64_t data_tsa;
     char did[TAM_DID], tsa[257], fingerprint[65];
-    int64_t registo;
 } Evidencia;
+
+/* O ledger atribui a data de registo fora do documento DID. */
+typedef struct {
+    int64_t registado_em;
+    Evidencia documento;
+} Registo;
 
 int did_valido(const char *did);
 void hexadecimal(char *saida, const unsigned char *dados, size_t tamanho);
-int ler_evidencia(const char *json, size_t tamanho, int completa, Evidencia *doc);
-int escrever_evidencia(const Evidencia *doc, int completa, char json[LIMITE_JSON + 1]);
+int ler_publicacao(const char *json, size_t tamanho, Evidencia *campos);
+int escrever_publicacao(const Evidencia *campos, char json[LIMITE_JSON + 1]);
+int ler_registo(const char *json, size_t tamanho, Registo *registo);
+int escrever_registo(const Registo *registo, char json[LIMITE_JSON + 1]);
 int campos_token(TS_TST_INFO *info, Evidencia *doc);
 int mesmo_token(const Evidencia *a, const Evidencia *b);
 int identificar_tsa(Evidencia *doc, X509 *tsa);
-int datas_validas(const Evidencia *doc);
+int datas_validas(const Registo *registo);
 int ler_segredo(const char *ficheiro, char segredo[TAM_SEGREDO]);
 
 int inserir_did_ledger(TS_RESP_CTX *contexto, X509_EXTENSION *metodo, void *dados);

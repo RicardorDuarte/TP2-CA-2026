@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1122" role="img" aria-label="A TSA obtém o DID do ledger antes de assinar TSTInfo. Após a assinatura, consulta o registo pelo DID. Se a publicação ou a confirmação falhar, não é guardado o ficheiro resposta.tsr." font-family="Arial, Helvetica, sans-serif" width="1000" height="1122">
+  <defs>
+    <marker id="ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#111111" />
+    </marker>
+    <marker id="er" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff4a1c" />
+    </marker>
+  </defs>
+  <rect x="503" y="462" width="492" height="273" rx="10" fill="#f4f1ef" />
+  <line x1="125" y1="74" x2="125" y2="1112" stroke="#b9b3af" stroke-width="1.2" stroke-dasharray="3 4" />
+  <line x1="375" y1="74" x2="375" y2="1112" stroke="#b9b3af" stroke-width="1.2" stroke-dasharray="3 4" />
+  <line x1="625" y1="74" x2="625" y2="1112" stroke="#b9b3af" stroke-width="1.2" stroke-dasharray="3 4" />
+  <line x1="875" y1="74" x2="875" y2="1112" stroke="#b9b3af" stroke-width="1.2" stroke-dasharray="3 4" />
+  <rect x="509" y="468" width="480" height="23" rx="4" fill="#f4f1ef" />
+  <text x="749" y="485" font-size="15" font-weight="600" text-anchor="middle" fill="#111111">Callback de extensões do OpenSSL</text>
+  <rect x="9.0" y="16" width="232" height="58" rx="8" fill="#111111" />
+  <text x="125" y="41" font-size="17" font-weight="700" text-anchor="middle" fill="#ffffff">Autor</text>
+  <text x="125" y="60" font-size="13.5" font-weight="400" text-anchor="middle" fill="#ffffff">documento e chave do autor</text>
+  <rect x="259.0" y="16" width="232" height="58" rx="8" fill="#111111" />
+  <text x="375" y="41" font-size="17" font-weight="700" text-anchor="middle" fill="#ffffff">Aplicação sigblock</text>
+  <text x="375" y="60" font-size="13.5" font-weight="400" text-anchor="middle" fill="#ffffff">assinar · pedir</text>
+  <rect x="509.0" y="16" width="232" height="58" rx="8" fill="#111111" />
+  <text x="625" y="41" font-size="17" font-weight="700" text-anchor="middle" fill="#ffffff">TSA</text>
+  <text x="625" y="60" font-size="13.5" font-weight="400" text-anchor="middle" fill="#ffffff">sigblock emitir-ledger</text>
+  <rect x="759.0" y="16" width="232" height="58" rx="8" fill="#111111" />
+  <text x="875" y="41" font-size="17" font-weight="700" text-anchor="middle" fill="#ffffff">Ledger HTTPS</text>
+  <text x="875" y="60" font-size="13.5" font-weight="400" text-anchor="middle" fill="#ffffff">ledger · &lt;id&gt;.json</text>
+  <line x1="127" y1="118" x2="372" y2="118" stroke="#111111" stroke-width="1.5" marker-end="url(#ea)" />
+  <text x="250.0" y="111" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">assinar documento</text>
+  <rect x="259.0" y="134" width="232" height="48" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.1" />
+  <text x="375" y="155" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">CMS_sign em modo binário</text>
+  <text x="375" y="172" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">Assinatura destacada → autor.p7s</text>
+  <line x1="127" y1="212" x2="372" y2="212" stroke="#111111" stroke-width="1.5" marker-end="url(#ea)" />
+  <text x="250.0" y="205" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">pedir autor.p7s</text>
+  <rect x="259.0" y="228" width="232" height="65" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.1" />
+  <text x="375" y="249" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">SHA-256(SignerInfo.signature)</text>
+  <text x="375" y="266" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">nonce 128 bits · política · certReq</text>
+  <text x="375" y="283" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">Método DID · projectledger</text>
+  <line x1="377" y1="323" x2="622" y2="323" stroke="#111111" stroke-width="1.5" marker-end="url(#ea)" />
+  <text x="500.0" y="316" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">pedido.tsq (DER)</text>
+  <rect x="509.0" y="339" width="232" height="48" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.1" />
+  <text x="625" y="360" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">Valida a extensão do método</text>
+  <text x="625" y="377" font-size="13.5" font-weight="400" text-anchor="middle" fill="#B12C09">Inválida → rejeição sem token</text>
+  <rect x="509.0" y="401" width="232" height="48" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.1" />
+  <text x="625" y="421" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">TSA fixa genTime</text>
+  <text x="625" y="439" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">e gera a série aleatória de 128 bits</text>
+  <line x1="627" y1="519" x2="872" y2="519" stroke="#111111" stroke-width="1.5" marker-end="url(#ea)" />
+  <text x="750.0" y="512" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">POST /evidence · Bearer</text>
+  <text x="750.0" y="538" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">serial · policy · algorithm · digest · genTime</text>
+  <rect x="759.0" y="549" width="232" height="82" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.1" />
+  <text x="875" y="570" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">Valida credencial e campos</text>
+  <text x="875" y="587" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">registeredAt fora do documento</text>
+  <text x="875" y="604" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">0 ≤ registeredAt − genTime ≤ 5 s</text>
+  <text x="875" y="621" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">DID aleatório · grava &lt;id&gt;.json</text>
+  <line x1="873" y1="657" x2="628" y2="657" stroke="#111111" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ea)" />
+  <text x="750.0" y="650" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">201 · document + registeredAt</text>
+  <rect x="509.0" y="673" width="232" height="48" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.1" />
+  <text x="625" y="694" font-size="13.5" font-weight="600" text-anchor="middle" fill="#111111">Compara o registo com TSTInfo</text>
+  <text x="625" y="711" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">Insere o DID como extensão</text>
+  <rect x="509.0" y="753" width="232" height="48" rx="6" fill="#ffffff" stroke="#111111" stroke-width="2.4" />
+  <text x="625" y="774" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">Assina TSTInfo com tsa.key</text>
+  <text x="625" y="791" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">SHA-256 · identificador ESS</text>
+  <line x1="627" y1="831" x2="872" y2="831" stroke="#111111" stroke-width="1.5" marker-end="url(#ea)" />
+  <text x="750.0" y="824" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">GET /evidence?did=…</text>
+  <line x1="873" y1="865" x2="628" y2="865" stroke="#111111" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ea)" />
+  <text x="750.0" y="858" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">200 · document + registeredAt</text>
+  <rect x="509.0" y="881" width="232" height="48" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.1" />
+  <text x="625" y="902" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">Confirma os campos e o DID</text>
+  <text x="625" y="919" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">CN e SHA-256 do certificado</text>
+  <line x1="623" y1="1017" x2="128" y2="1017" stroke="#111111" stroke-width="1.5" marker-end="url(#ea)" />
+  <text x="375.0" y="1010" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">Registo confirmado → resposta.tsr</text>
+  <rect x="9.0" y="1033" width="232" height="65" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1.1" />
+  <text x="125" y="1054" font-size="14" font-weight="600" text-anchor="middle" fill="#111111">Guarda os quatro ficheiros</text>
+  <text x="125" y="1071" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">documento · autor.p7s</text>
+  <text x="125" y="1088" font-size="13.5" font-weight="400" text-anchor="middle" fill="#555049">pedido.tsq · resposta.tsr</text>
+  <line x1="623" y1="591" x2="128" y2="591" stroke="#ff4a1c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#er)" />
+  <text x="375.0" y="584" font-size="14" font-weight="600" text-anchor="middle" fill="#B12C09">Falha no registo → sem resposta.tsr</text>
+  <text x="375.0" y="608" font-size="13.5" font-weight="400" text-anchor="middle" fill="#B12C09">Credencial inválida, campos incorretos, atraso ou serviço indisponível</text>
+  <line x1="623" y1="959" x2="128" y2="959" stroke="#ff4a1c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#er)" />
+  <text x="375.0" y="952" font-size="14" font-weight="600" text-anchor="middle" fill="#B12C09">Falha na confirmação → sem resposta.tsr</text>
+  <text x="375.0" y="978" font-size="13.5" font-weight="400" text-anchor="middle" fill="#B12C09">Consulta GET falhada ou registo incompatível com o carimbo</text>
+</svg>

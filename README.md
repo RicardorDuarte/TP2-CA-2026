@@ -115,7 +115,12 @@ SIGBLOCK_LEDGER_SEGREDO="$certs/segredo.txt" "$programa" emitir-ledger "$demo/pe
 "$programa" verificar-ledger "$demo/documento" "$demo/autor.p7s" "$demo/pedido.tsq" "$demo/resposta.tsr" "$certs/ca-autor.crt" "$certs/ca.crt"
 ```
 
-O último comando indica o DID e a data de registo do ledger. O código de saída indica o resultado.
+O último comando indica o DID e a data de registo do ledger. Cada ficheiro JSON contém o documento DID em `document` e, ao lado deste, a data `registeredAt`. A secção 4.4, ponto 7, distingue os dois instantes.
+
+- A TSA fornece o carimbo da assinatura (*signature timestamp*). O verificador compara `document.genTime` com o instante indicado em `TSTInfo`.
+- O ledger atribui `registeredAt` quando regista a evidência (*generation time*). Só o ledger pode definir esta data. O projeto admite um intervalo de 0 a 5 segundos entre o carimbo e o registo.
+
+Usa uma pasta nova para o ensaio. Os ficheiros do formato anterior, com todos os campos ao mesmo nível, são incompatíveis com este formato.
 
 | Código | Resultado |
 | --- | --- |
